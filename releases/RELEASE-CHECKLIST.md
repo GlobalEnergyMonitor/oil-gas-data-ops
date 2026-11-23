@@ -99,14 +99,11 @@ to fix now than after export.
 
 ## 5. Owner/parent attribution
 
-Notebook: `releases/owner-parent/GOIT-GGIT-owner-parent-importing-ownership-tracker-CURRENT.ipynb`
-(pipelines; LNG terminals have their own CURRENT notebook)
+Pipelines: `python releases/owner-parent/owner_parent_strings.py` (reads through `gws-gem`; the CURRENT notebook's pygsheets auth is dead and it is kept only for the record). LNG terminals have their own CURRENT notebook.
 
-- [ ] Point the notebook at the release's tracker sheet
-- [ ] Run all cells
-- [ ] Resolve the **missing parents** list: every parent named on the
-      owners sheet (2/3) must have a row in the parent metadata sheet (3/3).
-      Fix the sheet and re-run until the list is empty
+- [ ] Run it. It uses the newest "Ownership tracker - Baird's output - <date>" tab, falls back to the 2025/02/28 handoff tab for owners with no parents there, and treats any owner still without parents as its own parent
+- [ ] Read the printed counts and the `owner-parent-diff-<date>.csv` against the live tab; check dropped ProjectIDs before writing
+- [ ] Write the xlsx into the "Owner/parent formatted" tab (needs approval; it is a Sheet write)
 
 ## 6. Import results into the tracker sheet, then snapshot it
 

@@ -56,7 +56,7 @@ For a new release, work through [releases/RELEASE-CHECKLIST.md](releases/RELEASE
 
 1. **Backend QC sweep**: run `updates/qc/tracker_qc.py` (see that folder's README) and check the pipeline routes for data errors before anything reads from them.
 2. **Length estimation**: `route-lengths/` (see its README).
-3. **Owner/parent attribution**: the relevant CURRENT notebook in `releases/owner-parent/`.
+3. **Owner/parent attribution**: `releases/owner-parent/owner_parent_strings.py` for pipelines, the terminals CURRENT notebook for LNG.
 4. **Import + snapshot**: bring the owner/parent results into the tracker and take a release snapshot. The remaining steps read from that snapshot.
 5. **Release downloads**: export the download files (xlsx/geojson/gpkg/shp) from `releases/downloads/`.
 6. **Release download QC**: run `releases/qc/data-release-qc.py` against the download files. Fix anything it flags at the source and re-export until clean.

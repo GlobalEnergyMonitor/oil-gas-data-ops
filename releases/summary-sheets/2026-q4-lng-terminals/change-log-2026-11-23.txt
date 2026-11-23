@@ -1,0 +1,8 @@
+This version replaces the October 2026 release. It is built from the GEM database export of November 23, 2026. The changes since October are listed below.
+Five units were added. Port Arthur LNG Terminal in the United States has four new proposed units in its North Expansion, 6.0 million tonnes per year each. Polar LNG Terminal in the United States is new and proposed, at 7.0 million tonnes per year.
+Capacities changed for several US export terminals, mostly to figures from the US Energy Information Administration. These are Golden Pass, Rio Grande, Port Arthur, Sabine Pass Stage 5, Delfin FLNG, Lake Charles, Commonwealth Phase 1, and CP2 Phase 3. Terminal totals changed with them. The terminal total for Papua New Guinea LNG Terminal is now 10.9 million tonnes per year.
+Plaquemines LNG Terminal Phase 2 is now operating, from October 2025. Aguirre GasPort FSRU and Kangan LNG Terminal are now cancelled. Cameron LNG Terminal Debottlenecking is now proposed.
+Cameroon FLNG Terminal is now idled. Its location was corrected to offshore Kribi, Cameroon.
+Bahrain Hidd FLNG Terminal now has 2019 as its planned start year and April 2025 as its actual start. It no longer has a stop year.
+Stop years were removed for 11 operating units that were idled for a while and then restarted. The database still gives them a stop year from the idle period, so they are corrected in this file. The Corrections sheet lists each of these values with the reason.
+Some owners, parents, operators, start years, final investment decision years, and proposal and construction dates were also updated.

@@ -6,6 +6,7 @@ K="15vRJg2uwsNbEKYB1LrvqKRkEi-0Ta4OP7x6awUNEGgI"; import os; SNAP=os.environ.get
 MONTH=os.environ.get("RELEASE_LABEL","October 2026")
 import os; G=os.environ.get("GXLSX",os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","GGIT-Summary-Sheets-Gas-2026-11-19.xlsx")); R="~/.config/gws-gem"; W="~/.config/gws-gem-write"
 DRY=len(sys.argv)>1 and sys.argv[1]=="dry"
+FMT=len(sys.argv)>1 and sys.argv[1]=="format"  # only reapply number formats
 def clean(v,dp=2):
     if v is None or (isinstance(v,float) and math.isnan(v)): return ""
     if isinstance(v,(int,float)) and not isinstance(v,bool): return round(float(v),dp)
@@ -52,7 +53,7 @@ for t,r0,hc,ht,data in PLAN:
     assert got and got[0][0]==ht,(t,got)
     old=rd(t,f"A{r0}:A800"); old_end=r0+len(old)-1; new_end=r0+len(data)-1; w=max(len(r) for r in data)
     print(f"{t}: write {col(1)}{r0}:{col(w)}{new_end} ({len(data)} rows); old data ended row {old_end}"+(f"; clear rows {new_end+1}-{old_end}" if old_end>new_end else ""))
-    if DRY: continue
+    if DRY or FMT: continue
     gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{t}'!A{r0}","valueInputOption":"RAW"}),"--json",json.dumps({"values":data}))
     if old_end>new_end:
         gws(W,"sheets","spreadsheets","values","clear","--params",json.dumps({"spreadsheetId":K,"range":f"'{t}'!A{new_end+1}:Z{old_end}"}),"--json","{}")
@@ -64,11 +65,11 @@ def cost(sheet,first):
     x=pd.read_excel(G,sheet_name=sheet)
     rows=[[str(a),int(b),round(float(c),2)] for a,b,c in x.iloc[:,:3].itertuples(index=False)]
     print(ct,"rows from",first,len(rows))
-    if not DRY: gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{ct}'!A{first}","valueInputOption":"RAW"}),"--json",json.dumps({"values":rows}))
+    if not (DRY or FMT): gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{ct}'!A{first}","valueInputOption":"RAW"}),"--json",json.dumps({"values":rows}))
 cost("Cost per km by region",9); cost("Cost per km by subregion",17)
-if not DRY: gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{ct}'!A3","valueInputOption":"RAW"}),"--json",json.dumps({"values":[[f"Gas Pipelines data, {MONTH} (DRAFT)"]]}))
+if not (DRY or FMT): gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{ct}'!A3","valueInputOption":"RAW"}),"--json",json.dumps({"values":[[f"Gas Pipelines data, {MONTH} (DRAFT)"]]}))
 # trim empty rows below the data (every tab we wrote, ending on its last non-blank row)
-if not DRY:
+if not (DRY or FMT):
     meta=gws(R,"sheets","spreadsheets","get","--params",json.dumps({"spreadsheetId":K,"fields":"sheets.properties(sheetId,title,gridProperties.rowCount)"}))
     reqs=[]
     for s in meta["sheets"]:
@@ -79,3 +80,15 @@ if not DRY:
     if reqs: gws(W,"sheets","spreadsheets","batchUpdate","--params",json.dumps({"spreadsheetId":K}),"--json",json.dumps({"requests":reqs}))
     print("trimmed",len(reqs),"tabs")
 print("done" if not DRY else "dry run only")
+# number formats on the data cells: thousands commas on km, one or two decimals on US$ bn, as the published workbook does
+# (tab, first data row, first numeric column (0-based), last column exclusive, pattern)
+FORMATS=[("Pipeline km by country/area",6,1,10,"#,##0"),("Pipeline km by region",6,2,11,"#,##0"),
+("Pipeline km by owner",6,1,10,"#,##0"),("Pipeline km by start year",6,1,2,"#,##0"),
+("Pipeline capex estimates by region",7,2,11,"#,##0.0"),("Pipeline capex estimates by country/area",7,3,12,"#,##0.00"),
+(ct,9,1,2,"#,##0"),(ct,9,2,3,"#,##0.00")]
+if not DRY:
+    ids={s["properties"]["title"]:s["properties"]["sheetId"] for s in gws(R,"sheets","spreadsheets","get","--params",json.dumps({"spreadsheetId":K,"fields":"sheets.properties(sheetId,title)"}))["sheets"]}
+    reqs=[{"repeatCell":{"range":{"sheetId":ids[t],"startRowIndex":r0-1,"startColumnIndex":c0,"endColumnIndex":c1},
+        "cell":{"userEnteredFormat":{"numberFormat":{"type":"NUMBER","pattern":pat}}},"fields":"userEnteredFormat.numberFormat"}} for t,r0,c0,c1,pat in FORMATS]
+    gws(W,"sheets","spreadsheets","batchUpdate","--params",json.dumps({"spreadsheetId":K}),"--json",json.dumps({"requests":reqs}))
+    print("number formats set on",len(reqs),"ranges")

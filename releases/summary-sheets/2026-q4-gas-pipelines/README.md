@@ -202,7 +202,8 @@ The notebook reads that snapshot. The guard passes with every status within 0.1 
 ## Open before publishing
 
 - Ownership is still provisional in the Nov 19 snapshot. When parent research lands, take a new snapshot, repoint `SPREADSHEET_KEY`, and rerun the notebook, the downloads and `write_draft.py`.
-- Update the wiki page [GGIT and GOIT cost estimates](https://www.gem.wiki/GGIT_and_GOIT_cost_estimates) with the additional cost estimates for the November 2026 release, once the final snapshot is in (preview and per-edit approval required).
+- Wiki page [GGIT and GOIT cost estimates](https://www.gem.wiki/GGIT_and_GOIT_cost_estimates): an "October 2026 data release" gas section built from the Nov 19 cost-per-km tabs was previewed 2026-11-23. Cost per km does not depend on ownership, so the final snapshot will not change it.
+- Draft workbook, 2026-11-23: renamed to "... GGIT gas pipelines Oct 2026", the two LNG capex-by-region tabs relabeled October 2026, and number formats set on every gas tab. `python draft-workbook/write_draft.py format` reapplies the formats after a rerun.
 - Decide whether the gas capex tabs ship on the corrected gas-only basis (default here) or
   the historical all-fuel basis, and note the choice in the release notes either way.
 - The notebook never writes to Google Sheets. Pasting results into the published workbook
