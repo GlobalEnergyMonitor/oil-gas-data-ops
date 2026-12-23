@@ -46,7 +46,7 @@ GWS_WRITE_CONFIG_DIR = "~/.config/gws-gem-write"
 
 # Highlight numbers: "became operational in CURRENT_YEAR", "cancelled or shelved since ..."
 CURRENT_YEAR = 2026
-CANCELLED_SINCE = 2022
+CANCELLED_SINCE = 2019  # the dashboard text says "since 2019" (checked 2026-11-25)
 
 TOP_N = 10
 
@@ -208,6 +208,9 @@ def capex_by_subregion(ns):
 
 # file name -> (Flourish viz ID, builder). Names carry no date so a refresh overwrites the
 # same Drive file and the URL bound in Flourish never changes.
+# The two in-development charts were rebuilt as 30722686 (export) and 30702731 (import).
+# Their files keep the old 28357 numbers in the name so the Drive Sheets and published
+# links stay the same.
 FILES = {
     "lng-dashboard-28357206-highlights.csv": (28357206, highlights),
     "lng-dashboard-28357211-export-capacity-over-time.csv":
@@ -215,13 +218,13 @@ FILES = {
     "lng-dashboard-28357221-top-10-exporters-operating.csv":
         (28357221, lambda ns: top_operating(ns, "export")),
     "lng-dashboard-28357226-top-10-export-in-development.csv":
-        (28357226, lambda ns: top_in_development(ns, "export")),
+        (30722686, lambda ns: top_in_development(ns, "export")),
     "lng-dashboard-28357234-import-capacity-over-time.csv":
         (28357234, lambda ns: capacity_over_time(ns, "import")),
     "lng-dashboard-28357238-top-10-importers-operating.csv":
         (28357238, lambda ns: top_operating(ns, "import")),
     "lng-dashboard-28357243-top-10-import-in-development.csv":
-        (28357243, lambda ns: top_in_development(ns, "import")),
+        (30702731, lambda ns: top_in_development(ns, "import")),
     "lng-dashboard-28357249-map-points.csv": (28357249, terminal_map),
     "lng-dashboard-28357256-capex-by-subregion.csv": (28357256, capex_by_subregion),
 }
