@@ -58,7 +58,8 @@ def normalize_fuels(
 # SegmentName prefix of the per-system summary rows. They describe a whole
 # network (often with its total km) alongside the segment rows, so counting
 # them in a release double-counts or adds km that has no segment breakdown.
-# 'SYSTEM/NETWORK ROUTE' rows carry a real route and are kept.
+# 'SYSTEM/NETWORK ROUTE' and 'Full system/network info' rows carry a route and
+# length no other row has, and are kept (ruling 2026-12-04).
 SYSTEM_INFO_SEGMENT = "SYSTEM/NETWORK INFO"
 
 

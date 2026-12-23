@@ -13,6 +13,12 @@ def test_drops_info_rows_keeps_route_rows():
     assert drop_system_info_rows(df)["ProjectID"].tolist() == ["P4", "P5"]
 
 
+def test_keeps_full_system_network_info_rows():
+    # the label for a system row whose route no other row draws (ruling 2026-12-04)
+    df = pd.DataFrame({"ProjectID": ["P1"], "SegmentName": ["Full system/network info"]})
+    assert drop_system_info_rows(df)["ProjectID"].tolist() == ["P1"]
+
+
 def test_missing_segment_column_drops_nothing():
     df = pd.DataFrame({"ProjectID": ["P1"]})
     assert len(drop_system_info_rows(df)) == 1
