@@ -4,13 +4,13 @@ Canonical fuel buckets and status orderings used by Global Energy Monitor's GOIT
 
 Before this existed, every release notebook re-declared the same `OIL_FUEL_OPTIONS` / `NGL_FUEL_OPTIONS` / `GAS_FUEL_OPTIONS` lists inline, with a comment pointing at a "horse's mouth" elsewhere. This is the horse's mouth.
 
-This package lives inside the `goit-ggit-data-ops` repo (merged June 2026).
+This package lives inside the `oil-gas-data-ops` repo (merged June 2026).
 It was formerly the standalone `bairdlangenbrunner/gem-tracker-constants`
 repo — the old `v0.x` tags still resolve there for historical notebook pins.
 
 ## Install
 
-Editable install from the `goit-ggit-data-ops` repo root:
+Editable install from the `oil-gas-data-ops` repo root:
 
 ```bash
 pip install -e ./gem-tracker-constants

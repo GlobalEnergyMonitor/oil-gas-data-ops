@@ -32,7 +32,7 @@ import geopandas as gpd
 import pandas as pd
 from shapely.ops import linemerge
 
-REPO = pathlib.Path(__file__).resolve().parents[2]  # .../goit-ggit-data-ops
+REPO = pathlib.Path(__file__).resolve().parents[2]  # .../oil-gas-data-ops
 GEM_ROOT = REPO.parent
 ROUTES_REPO = GEM_ROOT / "goit-ggit-pipeline-routes-normalized"
 ROUTES_REF = "origin/normalized"

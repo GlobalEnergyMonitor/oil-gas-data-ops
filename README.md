@@ -1,11 +1,11 @@
-# GOIT / GGIT data ops
+# Oil and gas data ops
 
 Data-release production, QC, and admin scripts for the Global Energy Monitor pipeline and LNG terminal trackers:
 
 - **GOIT**: Global Oil Infrastructure Tracker (crude oil, refined products, NGL pipelines)
 - **GGIT**: Global Gas Infrastructure Tracker (gas pipelines and LNG terminals)
 
-This repo is the merge of the former `goit-ggit-qc`, `goit-ggit-data-requests`, and `gem-tracker-constants` repos (June 2026); all histories are preserved.
+This repo was called `goit-ggit-data-ops` until December 2026. It is the merge of the former `goit-ggit-qc`, `goit-ggit-data-requests`, and `gem-tracker-constants` repos (June 2026); all histories are preserved.
 
 Most scripts are Jupyter notebooks. Data files (`.xlsx`, `.csv`, `.geojson`, `.json`, and release artifacts) are not committed, apart from the small files a map figure needs to be rebuilt (see [dataviz/README.md](dataviz/README.md)). Published tracker data is available from [globalenergymonitor.org](https://globalenergymonitor.org/).
 
@@ -13,7 +13,7 @@ Most scripts are Jupyter notebooks. Data files (`.xlsx`, `.csv`, `.geojson`, `.j
 
 ```bash
 conda env create -f environment.yml    # or install the same into an existing env
-conda activate goit-ggit-data-ops
+conda activate oil-gas-data-ops
 pip install pre-commit && pre-commit install   # strips outputs from updates/ notebooks at commit
 ```
 

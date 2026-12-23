@@ -17,7 +17,7 @@ test = ["pytest>=7"]
 sheets = ["pygsheets>=2.0"]
 
 [project.urls]
-Homepage = "https://github.com/GlobalEnergyMonitor/goit-ggit-data-ops"
+Homepage = "https://github.com/GlobalEnergyMonitor/oil-gas-data-ops"
 
 [tool.setuptools.packages.find]
 where = ["src"]

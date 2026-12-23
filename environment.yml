@@ -1,11 +1,11 @@
 # conda environment for the notebooks and scripts in this repo.
 #   conda env create -f environment.yml
-#   conda activate goit-ggit-data-ops
+#   conda activate oil-gas-data-ops
 # (or install the same packages into an existing env, e.g. `gem`).
 # Google Sheets access is unsettled — the gem-analysis service account was
 # deleted 2026-07-31 and GDRIVE_API_CREDENTIALS no longer works. See README.md.
 # (pygsheets below is kept only for notebooks that have not been repointed yet.)
-name: goit-ggit-data-ops
+name: oil-gas-data-ops
 channels:
   - conda-forge
 dependencies:

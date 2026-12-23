@@ -32,7 +32,7 @@ API = "https://www.gem.wiki/w/api.php"
 # string with no token.
 USER_AGENT = os.environ.get(
     "GEMWIKI_USER_AGENT",
-    "goit-ggit-data-ops/1.0 (gem.wiki client)",
+    "oil-gas-data-ops/1.0 (gem.wiki client)",
 )
 ENV_PATH = Path(__file__).resolve().parent / ".env"
 # Bot password (Special:BotPasswords) in the login keychain; see credentials().

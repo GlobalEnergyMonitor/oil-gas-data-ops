@@ -25,7 +25,7 @@ import geopandas as gpd
 from gem_tracker_constants import OIL_FUEL_OPTIONS
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[3]  # .../goit-ggit-data-ops
+REPO = HERE.parents[3]  # .../oil-gas-data-ops
 GPKG = REPO / "release" / "downloads" / "data-files" / "GEM-GOIT-Oil-NGL-Pipelines-2026-06.gpkg"
 OUT = HERE / "data" / "operating-context-2026-06.geojson"
 
