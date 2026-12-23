@@ -47,7 +47,7 @@ const LABEL_POS = {
     "Texas LNG": [-8, 9, "end"],
     "Freeport LNG": [8, 10, "start"],
     "Plaquemines LNG": [-9, -12, "end"],
-    "Delfin FLNG": [9, 6, "start"], // crosses the inset leader line, so it is drawn above it
+    "Delfin FLNG": [-10, -3, "end"], // left of the marker, clear of the inset leader line
   },
   inset: {
     "Sabine Pass LNG": [-14, 25, "middle"],
@@ -137,12 +137,12 @@ Promise.all([
   const iy = mapBottom - MARGIN - INSET.h;
   const iproj = GEM.fit(projection(), [[ix, iy + INSET.titleH], [ix + INSET.w, iy + INSET.h]], INSET.window);
 
-  // box on the main map showing the inset area, and a leader from it to the inset
+  // box on the main map showing the inset area, and a leader from its bottom right corner to the inset, which keeps it clear of the Delfin FLNG marker
   const b0 = proj([INSET.window.lon0, INSET.window.lat1]), b1 = proj([INSET.window.lon1, INSET.window.lat0]);
   svg.append("rect").attr("class", "inset-marker")
     .attr("x", b0[0]).attr("y", b0[1]).attr("width", b1[0] - b0[0]).attr("height", b1[1] - b0[1]);
   svg.append("line").attr("class", "inset-leader")
-    .attr("x1", (b0[0] + b1[0]) / 2).attr("y1", b1[1]).attr("x2", ix + INSET.w / 2).attr("y2", iy);
+    .attr("x1", b1[0]).attr("y1", b1[1]).attr("x2", ix + INSET.w / 2).attr("y2", iy);
   // main-map terminals and labels sit above the cluster box and leader line
   svg.node().appendChild(svg.select(".terminals-main").node());
 

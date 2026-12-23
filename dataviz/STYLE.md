@@ -59,7 +59,7 @@ Single-color scales, darkest first. Use at most four shades. Darker means operat
 - The subtitle sits 8 px below the title.
 - There are 32 px between the header and the body, and between the body and the footer.
 - In the footer, the source line comes first and the note comes below it.
-- The GEM logo sits at the bottom right, 40 px high, with a 28 px margin, in teal #016B83.
+- The GEM logo sits at the bottom right, 40 px high, with a 28 px margin, in navy #004A63.
 - Legend samples are square, 16 px apart, with 4 px between a sample and its label.
 - Annotation lines are 2 px in #3A4A50, and annotation text has a white outline.
 - Gridlines on charts are #CBCBCB, 0.5 px, solid, at reduced opacity.
@@ -74,6 +74,7 @@ Single-color scales, darkest first. Use at most four shades. Darker means operat
 
 ## Where the kit departs from the guide
 
+- The logo is navy #004A63, not the teal #016B83 shown in the guide's example chart. GEM's current published charts use navy (Baird's ruling, 2026-12-02).
 - The gap between a legend sample and its label is 10 px, not 4 px. The guide's 4 px is written for small square swatches. The kit's legends show a line sample, which reads badly that close to its label.
 
 ## Check before publishing
