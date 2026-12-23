@@ -1,17 +1,19 @@
 import json,sys,math,pandas as pd
-sys.path.insert(0,'/Users/baird/Dropbox/_git_ALL/_github-repos-gem/gem-db-ops')
+import pathlib; sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[5]/'gem-db-ops'))
 import gem_sheets
 from find_cell import gws
-K="15vRJg2uwsNbEKYB1LrvqKRkEi-0Ta4OP7x6awUNEGgI"; import os; SNAP=os.environ.get("SNAP","1WffDjdiYVhx_59dofNcE5sb7BdGu3v6iOjTyxd1Z8a4")
+K="15vRJg2uwsNbEKYB1LrvqKRkEi-0Ta4OP7x6awUNEGgI"; import os; SNAP=os.environ.get("SNAP","1K6rY0I_Uo4F6B0nRdApE7IPhWeoihPGzqJpjuSQ68m8")
 MONTH=os.environ.get("RELEASE_LABEL","October 2026")
-import os; G=os.environ.get("GXLSX",os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","GGIT-Summary-Sheets-Gas-2026-11-19.xlsx")); R="~/.config/gws-gem"; W="~/.config/gws-gem-write"
+import os; G=os.environ.get("GXLSX",os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","GGIT-Summary-Sheets-Gas-2026-11-24.xlsx")); R="~/.config/gws-gem"; W="~/.config/gws-gem-write"
 DRY=len(sys.argv)>1 and sys.argv[1]=="dry"
 FMT=len(sys.argv)>1 and sys.argv[1]=="format"  # only reapply number formats
-def clean(v,dp=2):
+# Values go in at full precision. The number formats at the bottom do the rounding for display,
+# so a Total row equals the sum of its data rows and nothing is rounded twice.
+def clean(v):
     if v is None or (isinstance(v,float) and math.isnan(v)): return ""
-    if isinstance(v,(int,float)) and not isinstance(v,bool): return round(float(v),dp)
+    if isinstance(v,(int,float)) and not isinstance(v,bool): return float(v)
     return v
-def rows(df,dp=2): return [[clean(x,dp) for x in r] for r in df.itertuples(index=False,name=None)]
+def rows(df): return [[clean(x) for x in r] for r in df.itertuples(index=False,name=None)]
 def rd(t,r): return gws(R,"sheets","spreadsheets","values","get","--params",json.dumps({"spreadsheetId":K,"range":f"'{t}'!{r}"})).get("values",[])
 def col(n):
     s=""
@@ -57,13 +59,13 @@ for t,r0,hc,ht,data in PLAN:
     gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{t}'!A{r0}","valueInputOption":"RAW"}),"--json",json.dumps({"values":data}))
     if old_end>new_end:
         gws(W,"sheets","spreadsheets","values","clear","--params",json.dumps({"spreadsheetId":K,"range":f"'{t}'!A{new_end+1}:Z{old_end}"}),"--json","{}")
-    note=f"Gas Pipelines data, {MONTH} (DRAFT; parent research not finished, owner figures are provisional)" if "owner" in t else f"Gas Pipelines data, {MONTH} (DRAFT)"
+    note=f"Gas Pipelines data, {MONTH} (DRAFT)"
     gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{t}'!A3","valueInputOption":"RAW"}),"--json",json.dumps({"values":[[note]]}))
 import pandas as pd
 ct="Pipeline cost per km estimates"
 def cost(sheet,first):
     x=pd.read_excel(G,sheet_name=sheet)
-    rows=[[str(a),int(b),round(float(c),2)] for a,b,c in x.iloc[:,:3].itertuples(index=False)]
+    rows=[[str(a),int(b),float(c)] for a,b,c in x.iloc[:,:3].itertuples(index=False)]
     print(ct,"rows from",first,len(rows))
     if not (DRY or FMT): gws(W,"sheets","spreadsheets","values","update","--params",json.dumps({"spreadsheetId":K,"range":f"'{ct}'!A{first}","valueInputOption":"RAW"}),"--json",json.dumps({"values":rows}))
 cost("Cost per km by region",9); cost("Cost per km by subregion",17)

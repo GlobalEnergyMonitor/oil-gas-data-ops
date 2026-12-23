@@ -1,0 +1,1 @@
+This is a corrected version of the October 2026 release, made on December 4, 2026. It adds six rows that were left out of the first version. Each holds the route or length of a whole pipeline system that no other row covers. Nothing else changed.

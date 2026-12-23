@@ -6,7 +6,7 @@ Copied from [../../RELEASE-CHECKLIST.md](../../RELEASE-CHECKLIST.md) on 2026-10-
 Release:          2026-q4-gas-pipelines
 Release month:    2026-10                  (the "October 2026 release", decided 2026-11-19; download filenames, copyright tab, draft banners)
 Tracker sheet:    1foPLE6K-uqFlaYgLPAUxzeXfDO5wOOqE7tibNHeqTek  ("Pipelines (Gas/Oil/NGL) - main", tab "Gas pipelines")
-Release snapshot: 1WffDjdiYVhx_59dofNcE5sb7BdGu3v6iOjTyxd1Z8a4  ("Copy of Pipelines (Gas/Oil/NGL) - main - Nov 19 2026 snapshot (Oct 2026 release, ownership provisional)", made 2026-11-19). Earlier copies: 1f-7LGFW… (ownership hand-off, 2026-10-29), 1M6QjSsc… (interim, 2026-11-17)
+Release snapshot: 1pn8Opa_1zHA_9FZDSyOlV62ZbFjfXTwTMno26Iu8qls  ("Copy of Pipelines (Gas/Oil/NGL) - main - Nov 24 2026 snapshot v3, final (Oct 2026 release, official)", made 2026-11-24, data set locked). Earlier copies: 1K6rY0I_… (Nov 24 v2, after the handoff fixes), 1fTWx2ftj… (Nov 24, before the PipeChina rollup and share fixes, stale), 1Uew62GX… (Nov 23, final before the owner/parent string rewrite), 1WffDjdi… (Nov 19, ownership provisional), 1f-7LGFW… (ownership hand-off, 2026-10-29), 1M6QjSsc… (interim, 2026-11-17)
 Data freeze:      TBD (Asana "Prep for GGIT pipelines update - Q3 2026": start 2026-10-09, due 2026-11-10)
 Update cycle:     ../../../updates/2026-q3-gas-pipelines/
 Run by:           Baird
@@ -40,7 +40,7 @@ Run by:           Baird
   - [x] P1000 and P7999: mapped route but `RouteAccuracy = "no route"`. Cleared by 2026-10-28
   - [x] P2041 and P7830: `Fuel = oil` on the gas tab. Accepted as-is 2026-10-28: the export leaves them out. P2041 is also on the oil tab, so route-lengths keeps the gas-tab copy
 - [x] Run of 2026-10-28, after the worklist triage: 1 FAIL (the accepted P2041/P7830 one) / 37 WARN. Every remaining WARN row is marked `ignore` or `done` on the worklist except about 50 new ones. Fixed the same day (sheet batch, 27 cells): 11 expansion-only rows with no length got `LengthKnown = 0 km` (P2438, P2516, P3187, P3197, P3625, P4059, P5401, P6842, P6843, P7805, P7812); P4861/P4862 Sebei–Xining–Lanzhou got segment names `Original line` and `Parallel line` (the 2010 parallel line, not a duplicate); P5953 `DiameterUnits` trimmed; P8214 `Mdth/d` → `MDth/d`; P4483 got a `ResearcherNotes` line recording both capacity figures. Accepted: 11 new multi-valued diameters, and P0764 Trans-Caspian on the Europe tracker (Caspian rule). Left alone by decision: 15 `Delayed = yes` with no ref
-- [x] SYSTEM/NETWORK INFO rows (15 on the gas tab) are dropped from the downloads, map and summary sheets (ruling 2026-10-26). The backend QC lists them as a NOTE. Dropping them removes about 77,000 km, mostly US mainlines that have no segment rows (Columbia, Gulf South, Transco, Florida Gas, Northwest), plus their routes from the map. SYSTEM/NETWORK ROUTE rows are kept
+- [x] SYSTEM/NETWORK INFO rows (15 on the gas tab) are dropped from the downloads, map and summary sheets (ruling 2026-10-26). The backend QC lists them as a NOTE. Dropping them removes about 77,000 km, mostly US mainlines that have no segment rows (Columbia, Gulf South, Transco, Florida Gas, Northwest), plus their routes from the map. SYSTEM/NETWORK ROUTE rows are kept. **Reversed in part on 2026-12-04:** six of these rows hold a route that no other row draws (Columbia, Florida Gas, Transco, Bulgaria, Luxembourg, FortisBC), so their SegmentName was changed to `Full system/network info` and they are kept from the next release on, adding about 50,700 km. The other seven stay `SYSTEM/NETWORK INFO`: China–Russia East and Guizhou would double-count their segments, and five have no route
 - [ ] Work through the WARNs, or note why they are acceptable for this release
 - [ ] Reconcile routes against `goit-ggit-pipeline-routes` (the step 4 run reports both directions). Run of 2026-10-28 (routes at `93558924`): every exported ProjectID has a route file. 38 route IDs in the gas folder are not exported. 22 are expected: SYSTEM/NETWORK INFO rows, `Status = N/A` rows, and P2041/P7830. The other 16 match no row on either tab and are orphan files: P0482, P0483, P1789, P1851, P1853, P1868, P1869, P1872, P3985, P4602, P5314, P5315, P5638, P6823, P7545, P7617. They do not affect the release. The 13 that are on the Removed tabs were deleted 2026-10-28 (routes `bae0aa56`). P1851, P1853 and P6823 are Iraq gas pipelines that were operating, and they disappeared from the live tab without reaching a Removed tab. They were restored on 2026-10-28 from the `Copy of Gas pipelines` tab, as rows 4627–4629 just above P8376, with formulas filled and a `ResearcherNotes` line. Parent resolves from the Owner/parent tab. P1853 has no length until the next route-lengths `--write`. If the Iraq update dropped them on purpose, for example because they were merged into another row, move them to the Removed tab instead. Route-lengths dry run: fractions all sum to 1, nothing unattributed, 49 pipelines overlap only on named joint areas
 - [ ] Fix everything found in the source (sheet or routes repo)
@@ -64,22 +64,22 @@ Notebook: `releases/owner-parent/GOIT-GGIT-owner-parent-importing-ownership-trac
 
 ## 6. Import results into the tracker sheet, then snapshot it
 
-- [ ] Lengths in the sheet (step 4 `--write`)
-- [ ] Owner/parent output imported
+- [x] Lengths in the sheet (step 4 `--write`). Written 2026-11-19; the 2026-11-23 dry run found no change
+- [x] Owner/parent output imported (2026-11-23 with `owner_parent_strings.py`, now retired to `releases/owner-parent/_archive/`; from 2026-11-24 the Gas tab looks up the "Ownership tracker handoff - 2026/11/24" tab instead)
 - [ ] Spot-check a few pipelines: known length vs. estimate vs. merged length
-- [ ] Copy the sheet into the release's Drive folder (per-action approval) and record its key in the header
-- [ ] The snapshot is readable through `gws-gem`
+- [x] Copy the sheet into the release's Drive folder (per-action approval) and record its key in the header
+- [x] The snapshot is readable through `gws-gem`, and matched the live tracker on every tab the release reads
 
 ## 7. Release downloads
 
 `releases/downloads/pipeline_exports.py --pipeline-type Gas` (or the notebook wrapper), pointed at the **release snapshot**.
 
-- [ ] Configuration set: `PIPELINE_TYPE`, `SIMPLIFY_FUELS`, filters, routes path, `2026-11` stamp. Use `--release-month 2026-11`; without it the file names carry the month the export runs. Pre-ownership build of 2026-10-29: `--pipeline-type Gas --sheet-key <snapshot> --release-month 2026-11`, 4,605 pipelines. Re-run it once the ownership results are in the snapshot
-- [ ] Outputs in `releases/downloads/data-files/` as `GEM-GGIT-Gas-Pipelines-2026-11.{xlsx,geojson,gpkg}` + `-shp.zip`
+- [x] Configuration set: `PIPELINE_TYPE`, `SIMPLIFY_FUELS`, filters, routes path, `2026-10` stamp. Use `--release-month 2026-10`; without it the file names carry the month the export runs. Pre-ownership build of 2026-10-29: `--pipeline-type Gas --sheet-key <snapshot> --release-month 2026-11`, 4,605 pipelines. Final build 2026-11-23 from the final snapshot with `--release-month 2026-10`, 4,608 pipelines. Official build 2026-11-24 from the v3 snapshot, 4,608 pipelines (v2 build kept in `2026-11-24-v2/`; only the P0928 Owner and Parent and the P8150 Owner differ). Earlier Nov 24 build from v2, 4,608 pipelines; against Nov 23 only Owner, Parent and ParentEntityIDs changed (the new owner/parent strings) plus the names and wiki links of four Columbia rows (P2556, P3188, P3189, P4447)
+- [x] Outputs in `releases/downloads/data-files/2026-11-24/` (official; Nov 23 build kept in `2026-11-23/`) as `GEM-GGIT-Gas-Pipelines-2026-10.{xlsx,geojson,gpkg}` + `-shp.zip`
 
 ## 8. Release download QC
 
-- [ ] `python releases/qc/data-release-qc.py releases/downloads/data-files/GEM-GGIT-Gas-Pipelines-2026-11` exits clean. The pre-ownership build of 2026-10-29 passed with 0 FAIL and 4 WARN: column order, and the deferred CancelledYear, ShelvedYear and StopYear
+- [x] `python releases/qc/data-release-qc.py releases/downloads/data-files/2026-11-24/GEM-GGIT-Gas-Pipelines-2026-10` exits clean. The official build of 2026-11-24 passed with 0 FAIL and the same WARNs. The final build of 2026-11-23 passed with 0 FAIL and the same 4 WARN. The pre-ownership build of 2026-10-29 passed with 0 FAIL and 4 WARN: column order, and the deferred CancelledYear, ShelvedYear and StopYear
 - [ ] Fixes made at the source (live sheet **and** snapshot), export re-run; remaining WARNs explained
 - [x] Trial run on the live sheet, 2026-10-26. Fuel is all `gas` and no SYSTEM/NETWORK INFO rows remain. A second trial run on 2026-10-28 (4,602 rows) cleared every data FAIL below. The only FAIL left was the copyright month, because the trial ran in October and the file says November. Remaining WARNs: missing CancelledYear, ShelvedYear and StopYear (192 rows, left for the next update cycle by decision 2026-10-28), column order (cosmetic), 14 capacity units not defined in the acronyms tab (13 added to `Acronyms` 2026-10-28; the 14th was a case variant, normalized), and one `DiameterUnits` value of `"  mm"` with leading spaces (trimmed)
   - [x] P4483 `Capacity` is `25.8/18.7`
@@ -96,18 +96,19 @@ Notebook: `releases/owner-parent/GOIT-GGIT-owner-parent-importing-ownership-trac
 Notebook: `GGIT-pipelines-summary-sheets-Nov2026-release.ipynb` (already forked; a preview ran on the live backend 2026-09-02, see README).
 
 - [x] Notebook forked from the June 2026 GOIT notebook, reads through `gem-db-ops`
-- [ ] Repoint `SPREADSHEET_KEY` from the rolling backend to the snapshot
-- [ ] Pipes-vs-ratios guard passes on the snapshot (it fired on the live backend in September)
-- [ ] Run `Global`, then each regional tracker (`AsiaGasTracker`, `EuroGasTracker`, `AfricaGasTracker`, `LatinAmericaTracker`)
-- [ ] Decide: capex tabs on the gas-only basis (default) or the historical all-fuel basis; note it in the release notes either way
-- [ ] Totals plausible against Nov 2025; row counts and km agree with the step 7 downloads
-- [ ] README updated with the snapshot run
+- [x] Repoint `SPREADSHEET_KEY` from the rolling backend to the snapshot
+- [x] Pipes-vs-ratios guard passes on the snapshot (it fired on the live backend in September)
+- [x] Run `Global`, then each regional tracker (`AsiaGasTracker`, `EuroGasTracker`, `AfricaGasTracker`, `LatinAmericaTracker`)
+- [x] Decide: capex tabs on the gas-only basis (default) or the historical all-fuel basis. Gas-only, decided 2026-11-23, and noted in the published Changelog
+- [x] Totals plausible against Nov 2025; row counts and km agree with the step 7 downloads
+- [x] README updated with the snapshot run
 - [ ] Commit notebook + README (data files stay gitignored)
 
 ## 10. Publish and wrap up
 
-- [ ] Paste results into the published summary-tables workbook (`1NbEpGt2K5nY…`; per-edit approval)
-- [ ] Distribute the download files. Note: `.gpkg`/`-shp.zip` cannot be committed from `data-files/` until a `.gitignore` negation is added (see repo CLAUDE.md)
+- [x] Paste results into the published summary-tables workbook (2026-11-23) (`1NbEpGt2K5nY…`; per-edit approval)
+- [ ] **Corrected version, 2026-12-04.** Built from the v3 snapshot with `--corrections corrected-2026-12-04/corrections-2026-12-04.csv` (the six `Full system/network info` rows), OwnerEntityIDs added as in v3, and the xlsx made from the official workbook with the six rows inserted and the Copyright date and note updated. 4,614 pipelines; the other 4,608 rows and their geometries match the Nov 24 files exactly; `data-release-qc.py` 0 FAIL. Outputs in `releases/downloads/data-files/2026-12-04-corrected/`, for the "corrected-Dec04" Drive folder. Summary tables, dashboard and wiki cost-estimates page are on hold until the corrected data is confirmed as the official release (Baird 2026-12-04). A preview is in `corrected-2026-12-04/` (`run_summary.py`, Global and EuroGasTracker xlsx): a baseline run reproduces the published Nov 24 tables exactly, and the six rows add 50,656 operating km (1,117,356 → 1,168,011) and 242.7 US$ bn operating capex (3,869.2 → 4,111.9). Nothing published was changed
+- [ ] Distribute the download files. They are in the "data-files-Nov24" Drive folder as of 2026-11-24 (the Nov23 folder is superseded). Note: `.gpkg`/`-shp.zip` cannot be committed from `data-files/` until a `.gitignore` negation is added (see repo CLAUDE.md)
 - [ ] Hand the summary-sheet workbooks to whoever writes the report/brief
 - [ ] Add `2026-q4-gas-pipelines/` (and the other 2026 Q4 folders) to the folder map in the repo `README.md`
 - [ ] Note anything that went wrong this round and fix the tooling or the root checklist
