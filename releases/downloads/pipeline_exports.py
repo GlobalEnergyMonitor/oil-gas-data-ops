@@ -559,12 +559,42 @@ def export_files(gdf, base_name, dict_df=None, acronyms_df=None, copyright_df=No
     return files
 
 
+def apply_corrections(df, corrections_path):
+    """Apply hand corrections to the sheet rows before anything is dropped.
+
+    `corrections_path` is a CSV with ProjectID, Column, SheetValue,
+    CorrectedValue, Reason (the LNG terminals pattern, keyed on ProjectID).
+    Values are compared as text, and a correction whose SheetValue no longer
+    matches the sheet stops the run, so a correction never lands on top of a
+    newer edit. Used for a corrected release built from a locked snapshot."""
+    corr = pd.read_csv(corrections_path, dtype=str, keep_default_na=False)
+    ids = df['ProjectID'].astype(str).str.strip()
+    stale = []
+    for r in corr.itertuples(index=False):
+        hit = df.index[ids == r.ProjectID]
+        if len(hit) != 1 or r.Column not in df.columns:
+            stale.append((r.ProjectID, r.Column, f'{len(hit)} rows or column missing'))
+            continue
+        cur = str(df.at[hit[0], r.Column])
+        if cur != r.SheetValue:
+            stale.append((r.ProjectID, r.Column, f'sheet has {cur!r}, expected {r.SheetValue!r}'))
+            continue
+        df.at[hit[0], r.Column] = r.CorrectedValue
+    if stale:
+        raise ValueError('corrections that no longer match the sheet:\n' +
+                         '\n'.join(f'  {p} {c}: {why}' for p, c, why in stale))
+    print(f"  Applied {len(corr)} correction(s) from {corrections_path}")
+    return df
+
+
 def process_single_dataset(read_tab, cfg, label, routes_path,
                            filter_status=None, filter_countries=None,
-                           simplify_fuels=None):
+                           simplify_fuels=None, corrections=None):
     """Fetch, filter, and load geometries for one pipeline dataset."""
     routes_path = Path(routes_path)
     df, df_dict, df_copy = fetch_pipeline_data(read_tab, cfg)
+    if corrections:
+        df = apply_corrections(df, corrections)
     raw_ids = set(df['ProjectID'].dropna().astype(str).str.strip()) - {''}
 
     # SYSTEM/NETWORK INFO rows summarize a whole network next to its segment
@@ -591,7 +621,7 @@ def process_single_dataset(read_tab, cfg, label, routes_path,
 def build_release(pipeline_type, routes_path,
                   simplify_fuels=None, filter_status=None, filter_countries=None,
                   sheet_key=PIPELINES_SHEET_KEY,
-                  creds_env='GDRIVE_API_CREDENTIALS'):
+                  creds_env='GDRIVE_API_CREDENTIALS', corrections=None):
     """Full release build: sheet reads (see open_sheet) → fetch/filter/geometry-join →
     Data-dictionary column selection.
 
@@ -638,7 +668,7 @@ def build_release(pipeline_type, routes_path,
         # Single dataset mode
         pipes_df, pipes_dict, pipes_copy, raw_db_ids = process_single_dataset(
             read_tab, config, pipeline_type, routes_path,
-            filter_status, filter_countries, simplify_fuels)
+            filter_status, filter_countries, simplify_fuels, corrections)
         pipes_gdf = gpd.GeoDataFrame(pipes_df, geometry='geometry', crs='EPSG:4326')
         pipes_acro = read_tab('Acronyms')
 
@@ -764,12 +794,12 @@ def derive_map_fields(gdf_export, gdf_full=None):
         rows with null geometry via enforce_no_route_null_geometry; the
         web map can't draw them)
       - CountriesOrAreas becomes '; '-separated instead of ', ' — the map
-        app's country filter (goit-ggit-interim-maps src/site.js) splits on
+        app's country filter (oil-and-gas-maps src/site.js) splits on
         semicolons
       - MAP_ONLY_COLUMNS present in the sheet (but excluded from the data
         release) are appended from gdf_full
     Columns are otherwise identical, so the map configs in
-    goit-ggit-interim-maps read handoff column names directly.
+    oil-and-gas-maps read handoff column names directly.
     """
     gdf = gdf_export[gdf_export.geometry.notna()].copy()
     dropped = len(gdf_export) - len(gdf)
@@ -842,7 +872,12 @@ def main(argv=None):
                         help='git pull --ff-only the routes checkout before building (local runs)')
     parser.add_argument('--release-month', default=None, metavar='YYYY-MM',
                         help='month stamped in output filenames (default: the current month)')
+    parser.add_argument('--corrections', default=None, metavar='CSV',
+                        help='hand corrections (ProjectID, Column, SheetValue, CorrectedValue, Reason), '
+                             'checked against the sheet and applied before any row is dropped; single dataset only')
     args = parser.parse_args(argv)
+    if args.corrections and args.pipeline_type == 'Oil-and-Gas':
+        parser.error('--corrections works on one dataset, not Oil-and-Gas')
     release_date = (datetime.datetime.strptime(args.release_month, '%Y-%m').date()
                     if args.release_month else None)
 
@@ -859,6 +894,7 @@ def main(argv=None):
         filter_status=args.status,
         filter_countries=args.countries,
         sheet_key=args.sheet_key,
+        corrections=args.corrections,
     )
 
     report_id_reconciliation(release['gdf_full'], release['raw_db_ids'],

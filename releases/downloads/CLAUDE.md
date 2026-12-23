@@ -38,7 +38,7 @@ geojson. See this folder's README.md for setup and configuration.
   2026-09-14 (P2995 high, P3185 low, P6531 medium-by-cap, P6623 medium).
   The mirror-image case — no geometry on disk but an accuracy grade set —
   gets a null-geometry stub committed to the routes repo instead.
-- `data-files/` holds release artifacts. `.gpkg`/`.zip` are
-  committed deliberately (kept under GitHub's 100 MB limit); `.xlsx`,
-  `.geojson`, `.csv` are gitignored. Don't add data files to commits unless
-  asked — releases are the user's call.
+- `data-files/` holds release artifacts and tracks nothing: the `downloads/`
+  rule in the root `.gitignore` swallows this whole folder (including
+  `terminal_exports.py`, which needs `git add -f`). Don't add data files to
+  commits unless asked — releases are the user's call.
