@@ -23,11 +23,13 @@ Both target tabs carry structure that a naive values.update destroys.
     references follow -- never retyped, and never left short of the data
   * bandedRange 1069951898 and filterView 886703151 are resized with the data
   * 6 frozen columns
-  * the H2Status column contains `INDEX(#REF!, MATCH(C<n>, ...))` in *every*
-    row -- verified rows 2, 5000, 6860, 6861 back when it was column X. It is
-    pre-existing and uniformly broken, so propagating the first data row does
-    not spread anything new. Preserve it; do not "fix" it as a side effect of
-    a length run.
+  * the #REF! formulas in CostEuroPerKm, H2Status and H2Type were repaired in
+    the sheet on 2026-11-24: CostEuroPerKm reads CostEuro from the pipelines
+    tabs, and the two H2 columns are a constant "--" because neither pipelines
+    tab has an H2 column any more. Owner and Parent now look up the pipelines
+    tabs' own Owner and Parent columns, not the retired "Owner/parent
+    formatted" tab. The first data row is the formula source, so a run
+    propagates whatever is there; fix formulas in that row, never here.
 
 The tab's shape is read, never assumed. Row and column counts, the formula
 block's right edge, and the exact extents of the banded range and filter view

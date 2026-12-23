@@ -99,20 +99,21 @@ to fix now than after export.
 
 ## 5. Owner/parent attribution
 
-Pipelines: `python releases/owner-parent/owner_parent_strings.py` (reads through `gws-gem`; the CURRENT notebook's pygsheets auth is dead and it is kept only for the record). LNG terminals have their own CURRENT notebook.
+Pipelines take owner and parent strings straight from the ownership team's handoff (set up for the Nov 2026 gas release). `releases/owner-parent/_archive/owner_parent_strings.py`, which built them from the entity database, is retired. LNG terminals have their own CURRENT notebook.
 
-- [ ] Run it. It uses the newest "Ownership tracker - Baird's output - <date>" tab, falls back to the 2025/02/28 handoff tab for owners with no parents there, and treats any owner still without parents as its own parent
-- [ ] Read the printed counts and the `owner-parent-diff-<date>.csv` against the live tab; check dropped ProjectIDs before writing
-- [ ] Write the xlsx into the "Owner/parent formatted" tab (needs approval; it is a Sheet write)
+- [ ] Add the handoff to the tracker sheet as a tab named "Ownership tracker handoff - <date>" (columns ProjectID, OwnerString, ParentString, OwnerEntityIDString, ParentEntityIDString, Baird edited). Sheet write, needs approval
+- [ ] Point the Gas tab's Owner, OwnerEntityIDs, Parent and ParentEntityIDs formulas (columns V to Y in Nov 2026) at the new tab, matched on ProjectID
+- [ ] Every ProjectID on the tab has a handoff row. A missing one shows "--" for Owner and "unknown" for the rest; append it with "unknown [unknown %]" if the team has no owner for it
+- [ ] Later owner fixes go in the handoff row, with its "Baird edited" cell set to yes. Edits to the Pipeline operators/owners tab no longer reach the release
 
 ## 6. Import results into the tracker sheet, then snapshot it
 
-Copy the step 4–5 outputs back into the live tracker sheet, verify, and only
+Check that the step 4–5 results are in the live tracker sheet, verify, and only
 then take the release snapshot.
 
 - [ ] Lengths are already in the sheet if step 4 was run with `--write`;
       otherwise run it now
-- [ ] Import the formatted owner/parent output
+- [ ] Owner and Parent on the Gas tab resolve from the handoff tab (no `--` where the handoff has an owner)
 - [ ] Spot-check a few pipelines: known length vs. estimate vs. merged length
       (a `LengthKnown = 0` in the sheet will wrongly win over the estimate —
       blank it instead)

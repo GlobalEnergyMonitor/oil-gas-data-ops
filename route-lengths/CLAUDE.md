@@ -58,8 +58,8 @@ tracker sheet. See README.md for the layout and how to run it.
   instead of re-proposing applied work. Keep it that way — a diff that always
   reports the constants can't tell you whether the write landed.
 - **The output tabs have structure a plain values.update destroys**: 28 columns
-  of per-row formulas, a banded range, frozen panes, stale filter ranges, and a
-  pre-existing broken `#REF!` in column X that must be left alone. The writer
+  of per-row formulas, a banded range, frozen panes and stale filter ranges. (The `#REF!` columns were
+  repaired in the sheet on 2026-11-24; see `sheet_writer.py`'s docstring.) The writer
   sizes the grid, fills formulas by `copyPaste`/`PASTE_FORMULA`, resizes banding
   and filters, then writes values — in that order. `sheet_writer.py`'s docstring
   is the record of why each step exists.

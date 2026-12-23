@@ -46,7 +46,7 @@ Checks before trusting any output:
 The draft is where everyone looks at numbers before the official workbook changes.
 
 1. Copy the last published summary workbook into the release Drive folder (approval needed). Name it as a draft.
-2. Dry run: `python draft-workbook/write_draft.py dry`. It checks headers, reports the cell ranges and any stale rows it would clear. Then run it for real (approval needed). It writes the gas tabs and the cost per km tab, sets the A3 banner to DRAFT (and "provisional" on the owner tab while parent research is unfinished), and writes values only.
+2. Dry run: `python draft-workbook/write_draft.py dry`. It checks headers, reports the cell ranges and any stale rows it would clear. Then run it for real (approval needed). It writes the gas tabs and the cost per km tab, sets the A3 banner to DRAFT, and writes values only. Values go in at full precision, never rounded: the Sheet's number formats do the rounding for display (`#,##0` on km, `#,##0.0` on LNG mtpa and US$ bn, `#,##0.00` on pipeline capex by country/area). Pasting rounded values makes a Total row disagree with the sum of its own rows and can round a value twice (34.49875 stored as 34.50 then shown as 35). This applies to LNG tabs and to any hand paste too (ruling 2026-12-09). If parent research is unfinished, say so in the owner tab banner by hand.
 3. Fix formatting, which the script does not set. The script writes values only, so the old tab's formatting stays where it was, and when the new table is a different length the old formatting lands on the wrong rows. Check every tab, especially the bottom, and compare against the same tab in the published workbook. Target look:
    - Only the Total row is gray and bold. Nothing above it except the header is gray, and nothing below it is formatted.
    - A black line sits directly above the Total row on every tab that has one, gas and LNG, across the table's width. It is the top border of the Total row (`updateBorders`, `SOLID`, black).
@@ -85,7 +85,7 @@ Page: https://www.gem.wiki/GGIT_and_GOIT_cost_estimates
 2. Use `gem-wiki/gemwiki.py` and `wiki_query.py`. Never hand-roll a session, user agent, or auth path.
 3. Read the current page text, build the new text, and show a preview diff. A wiki edit needs explicit per-edit approval.
 4. Edit, then reload the page and check that the new numbers match the published tables.
-5. The first time we did this for a release, record here what the page's structure is and which sections each release rewrites. This is not written down yet. Fill it in on the Nov 2026 update.
+5. Page structure (recorded on the Nov 2026 update): one top-level section per infrastructure type (LNG terminals, Gas pipelines, Oil pipelines). Each holds one "=== <Month Year> data release ===" subsection per release, newest first, with a short method paragraph and a wikitable of Region, Subregion, cost in million US$ per km, and number of data points. A new release adds its own subsection at the top of its section and puts "Superseded by the <Month Year> values above; retained for reference." in italics at the start of the one below it. Older subsections are not otherwise changed.
 
 ## 7. Topline points and graphics for communications
 
