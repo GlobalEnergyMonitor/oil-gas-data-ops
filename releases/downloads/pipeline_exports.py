@@ -127,37 +127,37 @@ def get_config(ptype):
         'Oil-NGL': {
             'fuel_options': list(OIL_NGL_COMBINED) + ['CO2'],
             'folder': 'liquid-pipelines', 'tracker': 'GOIT',
-            'sheet': 'Oil/NGL pipelines', 'dict_sheet': 'Data dictionary - Oil/NGL pipelines',
+            'sheet': 'Liquid pipelines', 'dict_sheet': 'Data dictionary - liquid pipelines',
             'copyright_sheet': 'Copyright - GOIT'
         },
         'Oil': {
             'fuel_options': list(OIL_FUEL_OPTIONS),
             'folder': 'liquid-pipelines', 'tracker': 'GOIT',
-            'sheet': 'Oil/NGL pipelines', 'dict_sheet': 'Data dictionary - Oil/NGL pipelines',
+            'sheet': 'Liquid pipelines', 'dict_sheet': 'Data dictionary - liquid pipelines',
             'copyright_sheet': 'Copyright - GOIT'
         },
         'NGL': {
             'fuel_options': list(NGL_FUEL_OPTIONS),
             'folder': 'liquid-pipelines', 'tracker': 'GOIT',
-            'sheet': 'Oil/NGL pipelines', 'dict_sheet': 'Data dictionary - Oil/NGL pipelines',
+            'sheet': 'Liquid pipelines', 'dict_sheet': 'Data dictionary - liquid pipelines',
             'copyright_sheet': 'Copyright - GOIT'
         },
         'Gas': {
             'fuel_options': list(GAS_FUEL_OPTIONS),
             'folder': 'gas-pipelines', 'tracker': 'GGIT',
-            'sheet': 'Gas pipelines', 'dict_sheet': 'Data dictionary - Gas pipelines',
+            'sheet': 'Gas pipelines', 'dict_sheet': 'Data dictionary - gas pipelines',
             'copyright_sheet': 'Copyright - GGIT'
         },
         'Gas-Hydrogen': {
             'fuel_options': list(GAS_HYDROGEN_FUEL_OPTIONS),
             'folder': 'gas-pipelines', 'tracker': 'GGIT',
-            'sheet': 'Gas pipelines', 'dict_sheet': 'Data dictionary - Gas pipelines',
+            'sheet': 'Gas pipelines', 'dict_sheet': 'Data dictionary - gas pipelines',
             'copyright_sheet': 'Copyright - GGIT'
         },
         'Hydrogen': {
             'fuel_options': list(HYDROGEN_FUEL_OPTIONS),
             'folder': 'gas-pipelines', 'tracker': 'GGIT',
-            'sheet': 'Gas pipelines', 'dict_sheet': 'Data dictionary - Gas pipelines',
+            'sheet': 'Gas pipelines', 'dict_sheet': 'Data dictionary - gas pipelines',
             'copyright_sheet': 'Copyright - GGIT'
         },
         'Oil-and-Gas': {
@@ -512,7 +512,7 @@ def export_files(gdf, base_name, dict_df=None, acronyms_df=None, copyright_df=No
                                  f">10 chars: {too_long}, duplicates: {dupes}")
         elif dict_df is not None:
             print("  ⚠ reminder: this data dictionary has no ShapefileFieldName column — "
-                  "add one to the tracker sheet (see the Oil/NGL dictionary for the "
+                  "add one to the tracker sheet (see the liquids dictionary for the "
                   "pattern) so shapefile field names aren't GDAL-truncated")
 
     # Excel

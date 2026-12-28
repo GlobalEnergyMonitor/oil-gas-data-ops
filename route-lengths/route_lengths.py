@@ -65,7 +65,7 @@ ROUTE_GLOB = '*/?????.geojson'
 # keeps a long preamble above its table, hence 708.
 PIPELINE_TABS = [
     ('Gas pipelines', 3),
-    ('Oil/NGL pipelines', 3),
+    ('Liquid pipelines', 3),
 ]
 REMOVED_TAB = ('Removed oil/NGL/gas pipelines', 708)
 
