@@ -1,20 +1,36 @@
 from gem_tracker_constants import (
+    CO2_FUEL_OPTIONS,
+    CONDENSATE_FUEL_OPTIONS,
     NGL_FUEL_OPTIONS,
     OIL_FUEL_OPTIONS,
     OIL_NGL_COMBINED,
+    PETROCHEMICALS_FUEL_OPTIONS,
+    REFINED_PRODUCTS_FUEL_OPTIONS,
 )
 
 # Dual-fuel strings: classified as Oil (oil bucket only), so the oil and ngl
 # buckets partition cleanly and per-fuel totals never double-count a pipeline.
 DUAL_FUEL = {"Oil, NGL", "Oil, NGL, naphtha"}
 # Strings in the Oil-NGL tracker that are neither Oil nor NGL: refined-product
-# pipelines and standalone condensate. They ship in the combined release but
-# must not appear in the oil or ngl buckets.
+# pipelines, standalone condensate, petrochemicals and CO2. They ship in the
+# combined release but must not appear in the oil or ngl buckets.
+OTHER_LIQUIDS = [
+    REFINED_PRODUCTS_FUEL_OPTIONS,
+    CONDENSATE_FUEL_OPTIONS,
+    PETROCHEMICALS_FUEL_OPTIONS,
+    CO2_FUEL_OPTIONS,
+]
 NEITHER_OIL_NOR_NGL = {
     "Oil products (only)",
     "Naphtha (only)",
     "Naphtha, oil products",
     "Condensate",
+    "Petrochemicals - ethylene",
+    "Petrochemicals - propylene",
+    "Petrochemicals - butadiene",
+    "Petrochemicals - butylenes",
+    "Petrochemicals - pyrolysis gasoline",
+    "CO2",
 }
 
 
@@ -39,6 +55,14 @@ def test_combined_is_union_plus_neither_strings():
     pipelines still ship in the combined release)."""
     union = set(OIL_FUEL_OPTIONS) | set(NGL_FUEL_OPTIONS)
     assert union | NEITHER_OIL_NOR_NGL == set(OIL_NGL_COMBINED)
+
+
+def test_other_liquids_split_the_neither_strings():
+    """Each string that is neither Oil nor NGL is in exactly one other bucket,
+    so every liquids row gets exactly one map label."""
+    strings = [f for bucket in OTHER_LIQUIDS for f in bucket]
+    assert len(strings) == len(set(strings))
+    assert set(strings) == NEITHER_OIL_NOR_NGL
 
 
 def test_buckets_exclude_neither_strings():

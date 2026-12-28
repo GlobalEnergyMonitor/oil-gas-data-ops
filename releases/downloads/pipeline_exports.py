@@ -52,14 +52,19 @@ from shapely import set_precision
 # Oil / NGL pipelines — used by simplify_fuel_types() for the simplified
 # release downloads, and by the QC summary sheets, so the two align.
 from gem_tracker_constants import (
+    CO2_FUEL_OPTIONS,
+    CONDENSATE_FUEL_OPTIONS,
     GAS_FUEL_OPTIONS,
     GAS_HYDROGEN_FUEL_OPTIONS,
     HYDROGEN_FUEL_OPTIONS,
     OIL_NGL_COMBINED,
     OIL_FUEL_OPTIONS,
     NGL_FUEL_OPTIONS,
+    PETROCHEMICALS_FUEL_OPTIONS,
+    REFINED_PRODUCTS_FUEL_OPTIONS,
     collapse_gas_and_hydrogen,
     drop_system_info_rows,
+    find_uncovered_fuels,
     normalize_fuels,
 )
 
@@ -121,11 +126,10 @@ def refresh_routes(routes_path):
 
 def get_config(ptype):
     """Pipeline configuration lookup. Fuel buckets come from
-    gem-tracker-constants; 'CO2' is kept inline because it isn't part
-    of the canonical oil/NGL bucket but the GOIT export includes it."""
+    gem-tracker-constants."""
     configs = {
         'Oil-NGL': {
-            'fuel_options': list(OIL_NGL_COMBINED) + ['CO2'],
+            'fuel_options': list(OIL_NGL_COMBINED),
             'folder': 'liquid-pipelines', 'tracker': 'GOIT',
             'sheet': 'Liquid pipelines', 'dict_sheet': 'Data dictionary - liquid pipelines',
             'copyright_sheet': 'Copyright - GOIT'
@@ -161,7 +165,7 @@ def get_config(ptype):
             'copyright_sheet': 'Copyright - GGIT'
         },
         'Oil-and-Gas': {
-            'fuel_options': list(OIL_NGL_COMBINED) + ['CO2'] + list(GAS_FUEL_OPTIONS),
+            'fuel_options': list(OIL_NGL_COMBINED) + list(GAS_FUEL_OPTIONS),
             'folder': None, 'tracker': 'GOIT-GGIT', 'sheet': None, 'dict_sheet': None, 'copyright_sheet': None
         }
     }
@@ -248,7 +252,11 @@ def fetch_pipeline_data(read_tab, config):
 
     # The sheet doesn't hold to the bucket spelling (the gas tab is lowercase
     # since Oct 2026), so rewrite Fuel to it before the isin filter
+    # The map shows the sheet's own wording beside the simplified label
+    df['FuelDetail'] = df['Fuel'].astype(str).str.strip()
     normalize_fuels(df)
+    # A value in no bucket falls out of every output, so say so
+    find_uncovered_fuels(df.loc[(df['Status'] != 'N/A') & (df['Fuel'] != ''), 'Fuel'])
 
     # Standard initial filters
     mask = (
@@ -286,6 +294,18 @@ def filter_by_status(df, statuses, col='Status'):
     return filtered
 
 
+# The six kinds of liquids pipeline; the buckets don't overlap (tested in
+# gem-tracker-constants), so every row gets exactly one label
+ALL_LIQUIDS_LABELS = {
+    'Oil': OIL_FUEL_OPTIONS,
+    'NGL': NGL_FUEL_OPTIONS,
+    'Refined products': REFINED_PRODUCTS_FUEL_OPTIONS,
+    'Condensate': CONDENSATE_FUEL_OPTIONS,
+    'Petrochemicals': PETROCHEMICALS_FUEL_OPTIONS,
+    'CO2': CO2_FUEL_OPTIONS,
+}
+
+
 def simplify_fuel_types(df, strategy):
     """Relabel fuels using the canonical buckets from gem-tracker-constants
     and drop rows outside the requested category.
@@ -296,6 +316,9 @@ def simplify_fuel_types(df, strategy):
                        ngl-bucket rows -> 'NGL'. The buckets are disjoint:
                        dual-fuel strings ('Oil, NGL', 'Oil, NGL, naphtha')
                        live in the oil bucket, so they become 'Oil'
+      - 'All-liquids': every liquids row, relabeled by the bucket it is in
+                       (ALL_LIQUIDS_LABELS); 'Oil' and 'NGL' mean the same as
+                       in 'Oil-and-NGL'. The interim map uses this
       - 'Gas':         rows with Fuel in GAS_FUEL_OPTIONS -> 'Gas'
 
     GGIT labels are lowercased afterward ('gas'); see process_single_dataset.
@@ -318,6 +341,10 @@ def simplify_fuel_types(df, strategy):
         ngl_mask = df['Fuel'].isin(ngl_fuels) & ~oil_mask
         df.loc[oil_mask, 'Fuel'] = 'Oil'
         df.loc[ngl_mask, 'Fuel'] = 'NGL'
+    elif strategy == 'All-liquids':
+        label = {fuel: name for name, bucket in ALL_LIQUIDS_LABELS.items() for fuel in bucket}
+        df = df[df['Fuel'].isin(label)].copy()
+        df['Fuel'] = df['Fuel'].map(label)
     elif strategy == 'Gas':
         df = df[df['Fuel'].isin(GAS_FUEL_OPTIONS)].copy()
         df['Fuel'] = 'Gas'
@@ -781,9 +808,11 @@ def release_base_name(out_dir, config, pipeline_type,
 
 
 # Columns not in the data release but appended to the map geojson when the
-# sheet has them (copied from gdf_full; currently only the Gas sheet has
-# RouteCreator — 'CB' marks AI-created routes, flagged in the map popup)
-MAP_ONLY_COLUMNS = ['RouteCreator']
+# sheet has them (copied from gdf_full). RouteCreator: 'CB' marks AI-created
+# routes, flagged in the map popup. FuelDetail: the sheet's Fuel value before
+# normalizing and simplifying ('oil, NGL'), which the map's fuel filter and
+# popup read
+MAP_ONLY_COLUMNS = ['RouteCreator', 'FuelDetail']
 
 
 def derive_map_fields(gdf_export, gdf_full=None):
@@ -826,6 +855,10 @@ def write_map_geojson(gdf_export, map_output, gdf_full=None):
     map_output = Path(map_output)
     map_output.parent.mkdir(parents=True, exist_ok=True)
     gdf.to_file(map_output, driver='GeoJSON')
+    # GDAL pads every number and bracket with spaces, about a quarter of the
+    # file; same data without them keeps it well under GitHub's 100 MB limit
+    data = json.loads(map_output.read_text(encoding='utf-8'))
+    map_output.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
     n_features = len(gdf)
     n_bytes = map_output.stat().st_size
@@ -850,7 +883,7 @@ def main(argv=None):
     parser.add_argument('--pipeline-type', required=True,
                         choices=['Oil-NGL', 'Oil', 'NGL', 'Gas', 'Gas-Hydrogen', 'Hydrogen', 'Oil-and-Gas'])
     parser.add_argument('--simplify-fuels', default=None,
-                        choices=['Oil', 'NGL', 'Oil-and-NGL', 'Gas'],
+                        choices=['Oil', 'NGL', 'Oil-and-NGL', 'All-liquids', 'Gas'],
                         help='fuel simplification strategy (default: none)')
     parser.add_argument('--routes-path', default=DEFAULT_ROUTES_PATH,
                         help='path to the normalized routes data/individual-routes directory')

@@ -16,7 +16,7 @@ from .helpers import (
     normalize_fuels,
 )
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 # Fuel buckets — raw `Fuel` column values that count as each fuel type.
 GAS_FUEL_OPTIONS: list[str] = FUELS["gas"]
@@ -24,11 +24,14 @@ GAS_HYDROGEN_FUEL_OPTIONS: list[str] = FUELS["gas_hydrogen"]
 HYDROGEN_FUEL_OPTIONS: list[str] = FUELS["hydrogen"]
 # The oil/ngl buckets are the canonical classification used by the
 # data-requests release downloads and qc summary tables. Refined-product-only
-# strings ('Oil products (only)', 'Naphtha (only)', 'Naphtha, oil products')
-# and standalone 'Condensate' are neither Oil nor NGL; they appear only in
-# OIL_NGL_COMBINED. See fuels.yaml for the full classification rule.
+# strings, standalone 'Condensate', petrochemicals and CO2 are neither Oil nor
+# NGL; they have their own buckets and also appear in OIL_NGL_COMBINED. See fuels.yaml for the full classification rule.
 OIL_FUEL_OPTIONS: list[str] = FUELS["oil"]
 NGL_FUEL_OPTIONS: list[str] = FUELS["ngl"]
+REFINED_PRODUCTS_FUEL_OPTIONS: list[str] = FUELS["refined_products"]
+CONDENSATE_FUEL_OPTIONS: list[str] = FUELS["condensate"]
+PETROCHEMICALS_FUEL_OPTIONS: list[str] = FUELS["petrochemicals"]
+CO2_FUEL_OPTIONS: list[str] = FUELS["co2"]
 OIL_NGL_COMBINED: list[str] = FUELS["oil_ngl_combined"]
 # Raw Fuel strings that count as a bucket entry ('Coke oven gas' -> 'Gas').
 FUEL_ALIASES: dict[str, str] = FUEL_ALIASES
@@ -50,6 +53,10 @@ __all__ = [
     "HYDROGEN_FUEL_OPTIONS",
     "OIL_FUEL_OPTIONS",
     "NGL_FUEL_OPTIONS",
+    "REFINED_PRODUCTS_FUEL_OPTIONS",
+    "CONDENSATE_FUEL_OPTIONS",
+    "PETROCHEMICALS_FUEL_OPTIONS",
+    "CO2_FUEL_OPTIONS",
     "OIL_NGL_COMBINED",
     "FUEL_ALIASES",
     "PIPELINE_STATUS",

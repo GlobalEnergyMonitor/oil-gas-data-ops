@@ -27,8 +27,7 @@
 #      'Oil, NGL, naphtha' live in `oil`.
 #   2. oil_ngl_combined == union(oil, ngl) plus the tracker strings that are
 #      neither oil nor NGL but still ship in the combined Oil-NGL release:
-#      'Oil products (only)', 'Naphtha (only)', 'Naphtha, oil products',
-#      'Condensate'.
+#      the refined_products, condensate, petrochemicals and co2 buckets.
 #   3. `gas` includes 'Gas and Hydrogen'; consumers running a gas-only
 #      analysis should collapse it via helpers.collapse_gas_and_hydrogen().
 #
@@ -70,6 +69,27 @@ ngl:
   - LPG
   - Condensate/NGL
 
+# The liquids that are neither Oil nor NGL, by kind. Disjoint from oil and ngl
+# and from each other, so the six buckets split the liquids tab cleanly.
+refined_products:
+  - Oil products (only)
+  - Naphtha (only)
+  - Naphtha, oil products
+
+condensate:
+  - Condensate
+
+# A petrochemical pipeline always names its product (ruling 2026-12-24).
+petrochemicals:
+  - Petrochemicals - ethylene
+  - Petrochemicals - propylene
+  - Petrochemicals - butadiene
+  - Petrochemicals - butylenes
+  - Petrochemicals - pyrolysis gasoline
+
+co2:
+  - CO2
+
 # Combined oil+NGL list as used by the data-requests release pipeline
 # (GOIT-GGIT-data-requests/notebooks/convert-ggit-goit-to-tracker-release-downloads-CURRENT.ipynb,
 # `get_config('Oil-NGL')['fuel_options']`). Superset of union(oil, ngl): it
@@ -90,3 +110,9 @@ oil_ngl_combined:
   - Oil, oil products
   - Condensate/NGL
   - Oil, condensate
+  - CO2
+  - Petrochemicals - ethylene
+  - Petrochemicals - propylene
+  - Petrochemicals - butadiene
+  - Petrochemicals - butylenes
+  - Petrochemicals - pyrolysis gasoline

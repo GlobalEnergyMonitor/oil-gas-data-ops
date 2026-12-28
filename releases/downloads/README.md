@@ -24,14 +24,14 @@ python pipeline_exports.py --pipeline-type Oil-NGL --simplify-fuels Oil-and-NGL
 
 # interim-map geojson only (what CI runs; handoff schema, null geometries
 # dropped, '; ' country separator)
-python pipeline_exports.py --pipeline-type Oil-NGL --simplify-fuels Oil-and-NGL \
+python pipeline_exports.py --pipeline-type Oil-NGL --simplify-fuels All-liquids \
     --map-only --map-output out/goit_map_latest.geojson
 ```
 
 Configuration (notebook Configuration cell, or the matching CLI flags):
 
 - **`PIPELINE_TYPE`** — `'Oil-NGL'` | `'Oil'` | `'NGL'` | `'Gas'` | `'Gas-Hydrogen'` | `'Hydrogen'` | `'Oil-and-Gas'`
-- **`SIMPLIFY_FUELS`** — `None` | `'Oil'` | `'NGL'` | `'Oil-and-NGL'` | `'Gas'`;
+- **`SIMPLIFY_FUELS`** — `None` | `'Oil'` | `'NGL'` | `'Oil-and-NGL'` | `'All-liquids'` | `'Gas'`;
   relabels fuels for the simplified release downloads using the canonical
   `OIL_FUEL_OPTIONS` / `NGL_FUEL_OPTIONS` buckets from
   [gem-tracker-constants](../../gem-tracker-constants/) (in this repo).
@@ -39,6 +39,7 @@ Configuration (notebook Configuration cell, or the matching CLI flags):
   with or without simplification. Every output also drops the
   `SYSTEM/NETWORK INFO` rows (network summary rows; `SYSTEM/NETWORK ROUTE`
   and `Full system/network info` rows are kept, the latter since 2026-12-04)
+- `'All-liquids'` keeps every liquids row and labels it Oil, NGL, Refined products, Condensate, Petrochemicals, or CO2. The interim map uses it; `'Oil-and-NGL'` drops the last four. The map file also carries `FuelDetail`, the sheet's own `Fuel` value
 - **`FILTER_STATUS`** / **`FILTER_COUNTRIES`** — optional row filters
 
 Outputs are written to `data-files/`.

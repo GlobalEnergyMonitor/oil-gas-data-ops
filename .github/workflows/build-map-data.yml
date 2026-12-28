@@ -79,7 +79,7 @@ jobs:
           GDRIVE_API_CREDENTIALS: ${{ secrets.GDRIVE_API_CREDENTIALS }}
         run: |
           python releases/downloads/pipeline_exports.py \
-            --pipeline-type Oil-NGL --simplify-fuels Oil-and-NGL \
+            --pipeline-type Oil-NGL --simplify-fuels All-liquids \
             --routes-path pipeline-routes-normalized/data/individual-routes \
             --map-only --map-output out/goit_map_latest.geojson
 
