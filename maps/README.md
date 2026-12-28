@@ -9,12 +9,11 @@ outside the once-a-year data-team sync.
   `GlobalEnergyMonitor/oil-and-gas-maps` (created 2026-07-15), cloned
   locally at `~/Dropbox/_git_ALL/_github-repos-gem/oil-and-gas-maps/`
   (moved out of this folder 2026-07-15). It's a trimmed snapshot of the
-  interim-maps app shell with just the `goit` and `ggit` trackers,
+  interim-maps app shell with its own set of maps,
   auto-deployed to GitHub Pages on every push to `main`:
-  - https://globalenergymonitor.github.io/oil-and-gas-maps/trackers/goit/
-  - https://globalenergymonitor.github.io/oil-and-gas-maps/trackers/ggit/
-  To change what a map shows, edit the `geojson:` URL in
-  `trackers/<name>/config.js` and push (see its README). Note: GitHub push
+  - https://globalenergymonitor.github.io/oil-and-gas-maps/trackers/gpt/ (gas, crude oil and NGL; the old `goit` and `ggit` addresses redirect here)
+  - https://globalenergymonitor.github.io/oil-and-gas-maps/trackers/pipelines/ (every fuel)
+  To change what a map shows, edit `trackers/<name>/config.ts` and push (see its README). Note: GitHub push
   protection flags the public Mapbox `pk.` token in `site-config.js` as a
   secret — false positive, unblock via the URL in the push error if it recurs.
 - `interim-maps/` — clone of `GlobalEnergyMonitor/interim-maps` (its own git repo;

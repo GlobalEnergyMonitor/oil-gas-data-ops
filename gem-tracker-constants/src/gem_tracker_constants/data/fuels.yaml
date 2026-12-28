@@ -30,6 +30,7 @@
 #      the refined_products, condensate, petrochemicals and co2 buckets.
 #   3. `gas` includes 'Gas and Hydrogen'; consumers running a gas-only
 #      analysis should collapse it via helpers.collapse_gas_and_hydrogen().
+#   4. `coke_oven_gas` is disjoint from every other bucket.
 #
 # Case: bucket strings are the canonical spelling. The tracker sheets are not
 # held to it (the gas tab went all-lowercase in October 2026), so consumers
@@ -46,8 +47,12 @@ gas:
 
 # Raw Fuel strings that are not bucket entries but count as one. Keys match
 # case-insensitively; values must be bucket entries (tested).
-aliases:
-  Coke oven gas: Gas
+aliases: {}
+
+# A byproduct of baking coal into coke, not natural gas (ruling 2026-12-28), so
+# it is its own bucket and never counts toward `gas`.
+coke_oven_gas:
+  - Coke oven gas
 
 gas_hydrogen:
   - Gas

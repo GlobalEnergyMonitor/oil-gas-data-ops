@@ -53,6 +53,7 @@ from shapely import set_precision
 # release downloads, and by the QC summary sheets, so the two align.
 from gem_tracker_constants import (
     CO2_FUEL_OPTIONS,
+    COKE_OVEN_GAS_FUEL_OPTIONS,
     CONDENSATE_FUEL_OPTIONS,
     GAS_FUEL_OPTIONS,
     GAS_HYDROGEN_FUEL_OPTIONS,
@@ -320,6 +321,8 @@ def simplify_fuel_types(df, strategy):
                        (ALL_LIQUIDS_LABELS); 'Oil' and 'NGL' mean the same as
                        in 'Oil-and-NGL'. The interim map uses this
       - 'Gas':         rows with Fuel in GAS_FUEL_OPTIONS -> 'Gas'
+      - 'All-gas':     the same, plus coke oven gas under its own label. The
+                       interim map uses this; releases leave coke oven gas out
 
     GGIT labels are lowercased afterward ('gas'); see process_single_dataset.
     """
@@ -348,6 +351,11 @@ def simplify_fuel_types(df, strategy):
     elif strategy == 'Gas':
         df = df[df['Fuel'].isin(GAS_FUEL_OPTIONS)].copy()
         df['Fuel'] = 'Gas'
+    elif strategy == 'All-gas':
+        coke = df['Fuel'].isin(COKE_OVEN_GAS_FUEL_OPTIONS)
+        df = df[df['Fuel'].isin(GAS_FUEL_OPTIONS) | coke].copy()
+        df['Fuel'] = 'Gas'
+        df.loc[coke, 'Fuel'] = 'Coke oven gas'
 
     dropped = before - len(df)
     if dropped:
@@ -619,6 +627,8 @@ def process_single_dataset(read_tab, cfg, label, routes_path,
                            simplify_fuels=None, corrections=None):
     """Fetch, filter, and load geometries for one pipeline dataset."""
     routes_path = Path(routes_path)
+    if simplify_fuels == 'All-gas':
+        cfg = {**cfg, 'fuel_options': cfg['fuel_options'] + COKE_OVEN_GAS_FUEL_OPTIONS}
     df, df_dict, df_copy = fetch_pipeline_data(read_tab, cfg)
     if corrections:
         df = apply_corrections(df, corrections)
@@ -883,7 +893,7 @@ def main(argv=None):
     parser.add_argument('--pipeline-type', required=True,
                         choices=['Oil-NGL', 'Oil', 'NGL', 'Gas', 'Gas-Hydrogen', 'Hydrogen', 'Oil-and-Gas'])
     parser.add_argument('--simplify-fuels', default=None,
-                        choices=['Oil', 'NGL', 'Oil-and-NGL', 'All-liquids', 'Gas'],
+                        choices=['Oil', 'NGL', 'Oil-and-NGL', 'All-liquids', 'Gas', 'All-gas'],
                         help='fuel simplification strategy (default: none)')
     parser.add_argument('--routes-path', default=DEFAULT_ROUTES_PATH,
                         help='path to the normalized routes data/individual-routes directory')

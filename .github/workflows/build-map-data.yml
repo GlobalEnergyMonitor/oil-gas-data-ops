@@ -88,7 +88,7 @@ jobs:
           GDRIVE_API_CREDENTIALS: ${{ secrets.GDRIVE_API_CREDENTIALS }}
         run: |
           python releases/downloads/pipeline_exports.py \
-            --pipeline-type Gas --simplify-fuels Gas \
+            --pipeline-type Gas --simplify-fuels All-gas \
             --routes-path pipeline-routes-normalized/data/individual-routes \
             --map-only --map-output out/ggit_map_latest.geojson
 

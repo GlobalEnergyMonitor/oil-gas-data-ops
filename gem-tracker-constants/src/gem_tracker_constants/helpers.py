@@ -41,8 +41,8 @@ def normalize_fuels(
 
     Run before any `Fuel.isin(<bucket>)` filter: the buckets are case-sensitive
     and the tracker sheets are not ('gas' vs 'Gas'). Matching strips
-    whitespace and ignores case; aliases from fuels.yaml are applied too
-    ('coke oven gas' -> 'Gas'). Values that match nothing are left untouched so
+    whitespace and ignores case; aliases from fuels.yaml are applied too.
+    Values that match nothing are left untouched so
     they still surface in find_uncovered_fuels(). Returns the same DataFrame
     (mutates in place).
     """

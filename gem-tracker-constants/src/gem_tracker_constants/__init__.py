@@ -16,12 +16,14 @@ from .helpers import (
     normalize_fuels,
 )
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 # Fuel buckets — raw `Fuel` column values that count as each fuel type.
 GAS_FUEL_OPTIONS: list[str] = FUELS["gas"]
 GAS_HYDROGEN_FUEL_OPTIONS: list[str] = FUELS["gas_hydrogen"]
 HYDROGEN_FUEL_OPTIONS: list[str] = FUELS["hydrogen"]
+# Not natural gas: never part of GAS_FUEL_OPTIONS.
+COKE_OVEN_GAS_FUEL_OPTIONS: list[str] = FUELS["coke_oven_gas"]
 # The oil/ngl buckets are the canonical classification used by the
 # data-requests release downloads and qc summary tables. Refined-product-only
 # strings, standalone 'Condensate', petrochemicals and CO2 are neither Oil nor
@@ -33,7 +35,7 @@ CONDENSATE_FUEL_OPTIONS: list[str] = FUELS["condensate"]
 PETROCHEMICALS_FUEL_OPTIONS: list[str] = FUELS["petrochemicals"]
 CO2_FUEL_OPTIONS: list[str] = FUELS["co2"]
 OIL_NGL_COMBINED: list[str] = FUELS["oil_ngl_combined"]
-# Raw Fuel strings that count as a bucket entry ('Coke oven gas' -> 'Gas').
+# Raw Fuel strings that count as a bucket entry (none at present).
 FUEL_ALIASES: dict[str, str] = FUEL_ALIASES
 
 # Pipeline statuses — GOIT/GGIT use lowercase.
@@ -51,6 +53,7 @@ __all__ = [
     "GAS_FUEL_OPTIONS",
     "GAS_HYDROGEN_FUEL_OPTIONS",
     "HYDROGEN_FUEL_OPTIONS",
+    "COKE_OVEN_GAS_FUEL_OPTIONS",
     "OIL_FUEL_OPTIONS",
     "NGL_FUEL_OPTIONS",
     "REFINED_PRODUCTS_FUEL_OPTIONS",
